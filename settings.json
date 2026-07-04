@@ -1,0 +1,42 @@
+{
+  "brightness": 70,
+  "contrast": 50,
+  "sharpness": 50,
+  "color_temperature": "Normal",
+  "night_mode_enabled": false,
+  "night_mode_intensity": 40,
+  "eye_care_enabled": false,
+  "auto_schedule_enabled": false,
+  "schedule_entries": [],
+  "active_preset": "Default",
+  "presets": {
+    "Default": {
+      "brightness": 70,
+      "contrast": 50,
+      "sharpness": 50,
+      "color_temp": "Normal"
+    },
+    "Gaming": {
+      "brightness": 90,
+      "contrast": 70,
+      "sharpness": 80,
+      "color_temp": "Cool"
+    },
+    "Movie": {
+      "brightness": 60,
+      "contrast": 60,
+      "sharpness": 40,
+      "color_temp": "Warm"
+    },
+    "Work": {
+      "brightness": 55,
+      "contrast": 50,
+      "sharpness": 50,
+      "color_temp": "Normal"
+    }
+  },
+  "window_always_on_top": false,
+  "minimize_to_tray": true,
+  "hotkeys_enabled": true,
+  "target_monitor_index": 1
+}
