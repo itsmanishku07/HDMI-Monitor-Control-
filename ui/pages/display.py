@@ -1,21 +1,11 @@
-"""
-ui/pages/display.py — Display settings page.
-Resolution, refresh rate, orientation, and monitor arrangement.
-"""
 import customtkinter as ctk
 from ui.widgets.card import Card
 import display_settings as ds
-
-
 ORIENTATIONS = ["Landscape", "Portrait", "Landscape (flipped)", "Portrait (flipped)"]
 ARRANGEMENTS = ["Extend Right", "Extend Left", "Extend Above", "Extend Below"]
-
-
 class DisplayPage(ctk.CTkScrollableFrame):
-
     ACCENT = "#00D4FF"
     BG     = "#0D1117"
-
     def __init__(self, master, app_state, **kwargs):
         kwargs.setdefault("fg_color", self.BG)
         kwargs.setdefault("scrollbar_button_color", "#30363D")
@@ -24,7 +14,6 @@ class DisplayPage(ctk.CTkScrollableFrame):
         self._monitor_idx = app_state.get("settings", {}).get("target_monitor_index", 1)
         self._res_list: list = []
         self._build()
-
     def _build(self):
         ctk.CTkLabel(
             self, text="Display Settings",
@@ -36,18 +25,12 @@ class DisplayPage(ctk.CTkScrollableFrame):
             font=ctk.CTkFont(family="Segoe UI", size=14),
             text_color="#8B949E",
         ).pack(anchor="w", padx=24, pady=(4, 24))
-
-        # ── Resolution & Refresh ─────────────────────────────────────────
         res_card = Card(self, title="Resolution & Refresh Rate")
         res_card.pack(fill="x", padx=24, pady=(0, 16))
-
         row1 = ctk.CTkFrame(res_card, fg_color="transparent")
         row1.pack(fill="x", padx=16, pady=(16, 12))
-
         ctk.CTkLabel(row1, text="Resolution:", font=ctk.CTkFont(family="Segoe UI", size=13),
                      text_color="#C9D1D9", width=110, anchor="w").pack(side="left")
-
-        # Populate resolutions in background to avoid blocking
         self._res_menu = ctk.CTkOptionMenu(
             row1, values=["Loading…"],
             fg_color="#1C2128", button_color="#21262D",
@@ -57,10 +40,8 @@ class DisplayPage(ctk.CTkScrollableFrame):
             command=self._on_res_selected,
         )
         self._res_menu.pack(side="left", padx=(0, 24))
-
         ctk.CTkLabel(row1, text="Refresh Rate:", font=ctk.CTkFont(family="Segoe UI", size=13),
                      text_color="#C9D1D9", width=110, anchor="w").pack(side="left")
-
         self._refresh_menu = ctk.CTkOptionMenu(
             row1, values=["—"],
             fg_color="#1C2128", button_color="#21262D",
@@ -69,10 +50,8 @@ class DisplayPage(ctk.CTkScrollableFrame):
             width=120, height=36, corner_radius=8,
         )
         self._refresh_menu.pack(side="left")
-
         apply_row = ctk.CTkFrame(res_card, fg_color="transparent")
         apply_row.pack(fill="x", padx=16, pady=(0, 16))
-
         ctk.CTkButton(
             apply_row, text="Apply Resolution",
             fg_color=self.ACCENT, hover_color="#33DDFF",
@@ -81,20 +60,15 @@ class DisplayPage(ctk.CTkScrollableFrame):
             corner_radius=12, height=44, width=180,
             command=self._apply_resolution,
         ).pack(side="left")
-
         self._res_status = ctk.CTkLabel(
             apply_row, text="", font=ctk.CTkFont(family="Segoe UI", size=12),
             text_color="#3FB950",
         )
         self._res_status.pack(side="left", padx=12)
-
-        # ── Orientation ──────────────────────────────────────────────────
         orient_card = Card(self, title="Orientation")
         orient_card.pack(fill="x", padx=24, pady=(0, 16))
-
         orient_frame = ctk.CTkFrame(orient_card, fg_color="transparent")
         orient_frame.pack(fill="x", padx=16, pady=16)
-
         orient_icons = {"Landscape": "🖥️", "Portrait": "📱", "Landscape (flipped)": "🔄", "Portrait (flipped)": "🔃"}
         for name in ORIENTATIONS:
             btn = ctk.CTkButton(
@@ -107,21 +81,16 @@ class DisplayPage(ctk.CTkScrollableFrame):
                 command=lambda n=name: self._set_orientation(n),
             )
             btn.pack(side="left", padx=(0, 10), expand=True, fill="x")
-
-        # ── Monitor Arrangement ──────────────────────────────────────────
         arr_card = Card(self, title="Monitor Arrangement")
         arr_card.pack(fill="x", padx=24, pady=(0, 16))
-
         ctk.CTkLabel(
             arr_card,
             text="Position the secondary monitor relative to your laptop screen:",
             font=ctk.CTkFont(family="Segoe UI", size=13),
             text_color="#8B949E",
         ).pack(anchor="w", padx=16, pady=(8, 12))
-
         arr_frame = ctk.CTkFrame(arr_card, fg_color="transparent")
         arr_frame.pack(fill="x", padx=16, pady=(0, 12))
-
         arr_icons = {
             "Extend Right": "➡️",
             "Extend Left":  "⬅️",
@@ -139,7 +108,6 @@ class DisplayPage(ctk.CTkScrollableFrame):
                 command=lambda n=name: self._set_arrangement(n),
             )
             btn.pack(side="left", padx=(0, 10), expand=True, fill="x")
-
         arr_warn = ctk.CTkLabel(
             arr_card,
             text="⚠️  Changing arrangement may briefly flicker the screen — this is normal.",
@@ -147,21 +115,16 @@ class DisplayPage(ctk.CTkScrollableFrame):
             text_color="#8B949E",
         )
         arr_warn.pack(anchor="w", padx=16, pady=(0, 16))
-
-        # ── Primary Monitor Toggle ───────────────────────────────────────
         primary_card = Card(self, title="Primary Display")
         primary_card.pack(fill="x", padx=24, pady=(0, 32))
-
         prim_frame = ctk.CTkFrame(primary_card, fg_color="transparent")
         prim_frame.pack(fill="x", padx=16, pady=16)
-
         ctk.CTkLabel(
             prim_frame,
             text="The primary display is where new windows open by default.",
             font=ctk.CTkFont(family="Segoe UI", size=13),
             text_color="#8B949E",
         ).pack(side="left", padx=(0, 24))
-
         ctk.CTkButton(
             prim_frame,
             text="Set Secondary as Primary",
@@ -172,27 +135,20 @@ class DisplayPage(ctk.CTkScrollableFrame):
             corner_radius=12, height=44,
             command=self._set_as_primary,
         ).pack(side="right")
-
-        # Load resolutions on main thread 100ms after widget is shown
         self.after(100, self._load_resolutions)
-
     def _load_resolutions(self):
         try:
             resolutions = ds.get_supported_resolutions(self._monitor_idx)
             self._res_list = resolutions
-            labels = [f"{w} x {h}" for w, h in resolutions]  # plain 'x' — no Unicode
-
-            # Get current resolution for pre-selection
+            labels = [f"{w} x {h}" for w, h in resolutions]  
             info = ds.get_monitor_info(self._monitor_idx)
             current_label = None
             if info and info.get("width") and info.get("height"):
                 current_label = f"{info['width']} x {info['height']}"
-
             self._populate_res_menu(labels, current_label)
         except Exception as e:
             print(f"[DisplayPage] Error loading resolutions: {e}")
             self._res_menu.configure(values=[f"Error: {e}"])
-
     def _populate_res_menu(self, labels, current_label):
         if labels:
             self._res_menu.configure(values=labels)
@@ -203,11 +159,8 @@ class DisplayPage(ctk.CTkScrollableFrame):
             self._on_res_selected(self._res_menu.get())
         else:
             self._res_menu.configure(values=["No resolutions found"])
-
     def _on_res_selected(self, label: str):
-        """Populate the refresh rate dropdown when a resolution is chosen."""
         try:
-            # Labels use plain 'x' separator: '1920 x 1080'
             parts = label.split(" x ")
             if len(parts) != 2:
                 return
@@ -219,7 +172,6 @@ class DisplayPage(ctk.CTkScrollableFrame):
                 self._refresh_menu.set(rate_labels[0])
         except Exception as e:
             print(f"[DisplayPage] Error loading refresh rates: {e}")
-
     def _apply_resolution(self):
         try:
             res_label = self._res_menu.get()
@@ -236,13 +188,10 @@ class DisplayPage(ctk.CTkScrollableFrame):
             self.after(3000, lambda: self._res_status.configure(text=""))
         except Exception as e:
             self._res_status.configure(text=f"❌ {e}", text_color="#F85149")
-
     def _set_orientation(self, name: str):
         ds.set_orientation(self._monitor_idx, name)
-
     def _set_arrangement(self, name: str):
         primary_idx = 0 if self._monitor_idx == 1 else 1
         ds.apply_quick_position(primary_idx, self._monitor_idx, name)
-
     def _set_as_primary(self):
         ds.set_monitor_position(self._monitor_idx, 0, 0)

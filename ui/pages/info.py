@@ -1,25 +1,15 @@
-"""
-ui/pages/info.py — Monitor information page.
-Displays detected monitor metadata, current display settings, and connection info.
-"""
-
 import customtkinter as ctk
 from ui.widgets.card import Card
 import display_settings as ds
-
-
 class InfoPage(ctk.CTkScrollableFrame):
-
     ACCENT = "#00D4FF"
     BG     = "#0D1117"
-
     def __init__(self, master, app_state, **kwargs):
         kwargs.setdefault("fg_color", self.BG)
         kwargs.setdefault("scrollbar_button_color", "#30363D")
         super().__init__(master, **kwargs)
         self._state = app_state
         self._build()
-
     def _build(self):
         ctk.CTkLabel(
             self, text="Monitor Information",
@@ -31,8 +21,6 @@ class InfoPage(ctk.CTkScrollableFrame):
             font=ctk.CTkFont(family="Segoe UI", size=13),
             text_color="#8B949E",
         ).pack(anchor="w", padx=20, pady=(2, 16))
-
-        # Refresh button
         refresh_btn = ctk.CTkButton(
             self, text="🔄  Refresh",
             fg_color="#21262D", hover_color="#0D2D35",
@@ -43,16 +31,11 @@ class InfoPage(ctk.CTkScrollableFrame):
             command=self._refresh_info,
         )
         refresh_btn.pack(anchor="w", padx=20, pady=(0, 16))
-
-        # Container for dynamically built monitor cards
         self._monitors_container = ctk.CTkFrame(self, fg_color="transparent")
         self._monitors_container.pack(fill="x", padx=0, pady=0)
-
-        # DDC/CI info
         mc = self._state.get("monitor_controller")
         ddc_card = Card(self, title="DDC/CI Status")
         ddc_card.pack(fill="x", padx=20, pady=(0, 12))
-
         if mc and mc.available:
             self._info_row(ddc_card, "DDC/CI", "✅  Connected", "#3FB950")
             self._info_row(ddc_card, "Monitor Name", mc.monitor_name, self.ACCENT)
@@ -61,31 +44,21 @@ class InfoPage(ctk.CTkScrollableFrame):
         else:
             self._info_row(ddc_card, "DDC/CI", "❌  Not Available", "#F85149")
             self._info_row(ddc_card, "Tip", "Enable DDC/CI in monitor OSD → Settings → DDC/CI", "#FF8C42")
-
         ctk.CTkFrame(ddc_card, fg_color="transparent", height=8).pack()
-
-        # System info
         sys_card = Card(self, title="System")
         sys_card.pack(fill="x", padx=20, pady=(0, 20))
-
         import platform, sys as _sys
         self._info_row(sys_card, "OS", platform.system() + " " + platform.release(), "#C9D1D9")
         self._info_row(sys_card, "Python", _sys.version.split()[0], "#C9D1D9")
         self._info_row(sys_card, "App Version", "1.0.0", self.ACCENT)
         ctk.CTkFrame(sys_card, fg_color="transparent", height=8).pack()
-
-        # Load monitor cards
         self._load_monitors()
-
     def _load_monitors(self):
-        # Clear existing
         for w in self._monitors_container.winfo_children():
             w.destroy()
-
         monitors = ds.get_all_monitors()
         for mon in monitors:
             self._build_monitor_card(mon)
-
     def _build_monitor_card(self, mon: dict):
         idx        = mon["index"]
         target_idx = self._state.get("settings", {}).get("target_monitor_index", 1)
@@ -95,7 +68,6 @@ class InfoPage(ctk.CTkScrollableFrame):
         if is_target:
             title += "  (Secondary — Acer)"
         border_color = self.ACCENT if is_target else "#30363D"
-
         card = ctk.CTkFrame(
             self._monitors_container,
             fg_color="#161B22",
@@ -104,13 +76,11 @@ class InfoPage(ctk.CTkScrollableFrame):
             border_width=2 if is_target else 1,
         )
         card.pack(fill="x", padx=20, pady=(0, 12))
-
         ctk.CTkLabel(
             card, text=title,
             font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
             text_color=self.ACCENT if is_target else "#8B949E",
         ).pack(anchor="w", padx=14, pady=(12, 4))
-
         rows = [
             ("Model",        label),
             ("Resolution",   f"{mon['width']} × {mon['height']}"),
@@ -122,9 +92,7 @@ class InfoPage(ctk.CTkScrollableFrame):
         ]
         for key, val in rows:
             self._info_row(card, key, str(val), "#C9D1D9")
-
         ctk.CTkFrame(card, fg_color="transparent", height=8).pack()
-
     def _info_row(self, parent, key: str, value: str, value_color: str = "#C9D1D9"):
         row = ctk.CTkFrame(parent, fg_color="transparent")
         row.pack(fill="x", padx=14, pady=2)
@@ -140,6 +108,5 @@ class InfoPage(ctk.CTkScrollableFrame):
             text_color=value_color,
             anchor="w",
         ).pack(side="left")
-
     def _refresh_info(self):
         self._load_monitors()
